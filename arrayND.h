@@ -30,14 +30,6 @@ class arrayND
     public:
 
         // Constructor
-        // template<class ...Args> requires(sizeof...(Args) == ndims)
-        // arrayND(Args... args) 
-        // {
-        //     indexType i = 0;
-        //     (..., (m_dims[i++] = args));
-        //     m_data.resize( static_cast<indexType>((args * ...)) );
-        // }
-
         arrayND(const std::array<indexType, ndims> &dims, const std::array<indexType, ndims> nGhost = std::array<indexType, ndims>{}) 
         {
             indexType size = 1;
@@ -62,6 +54,11 @@ class arrayND
         { return m_dims[n]; }
 
 
+        // Return number of dimensions
+        indexType numDimensions() const
+        { return ndims; }
+
+
         // Total number of elements
         indexType size()
         { return m_data.size(); }
@@ -70,6 +67,22 @@ class arrayND
         // Direct pointer access to underlying data
         T* data()
         { return m_data.data(); }
+
+
+        // Sets all values (including ghost points) in array to given constant value. Also returns a copy.
+        arrayND setConstant(const T value)
+        { 
+            std::fill( m_data.begin(), m_data.end(), value ); 
+            return *this;
+        }
+
+
+        // Sets all values (including ghost points) in array to zero. Also returns a copy.
+        arrayND setZero()
+        { 
+            this->setConstant(0); 
+            return *this;
+        };
 
 
         // Indexing operations
@@ -116,6 +129,7 @@ class arrayND
             return array;
         }
 
+
         // Column major
         template<class ...Args> requires( layout == Layout::ColMajor )
         inline constexpr indexType index(Args... args)
@@ -130,9 +144,10 @@ class arrayND
             indexType i = ndims-1;
             indexType idx = 0;
             int dummy;
-            ( dummy = ... = (idx = idx*m_dims[i] + args + m_nGhost[i--] ) );  // Trick to evaluate parameter pack in reverse
+            ( dummy = ... = (idx = idx*m_dims[i] + args + m_nGhost[i--] ) );  // Trick to evaluate fold expression in reverse
             return idx;
         }
+
 
         // Row major
         template<class ...Args> requires( layout == Layout::RowMajor )
@@ -158,8 +173,6 @@ class arrayND
         { return m_data[ index( a[I]... ) ]; }
 
 };
-
-
 
 
 #endif  // end ARRAY_ND
