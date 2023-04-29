@@ -6,6 +6,8 @@
 #include <type_traits>
 #include <utility>
 
+# include <iostream>
+
 
 enum class Layout
 {
@@ -54,24 +56,24 @@ class arrayND
         // Indexing operations
         template<class ...Args> requires (sizeof...(Args) == ndims)
         inline constexpr T& operator()(Args... args)
-        { return m_data[ index(args...)]; }
+        { return m_data[ index(args...) ]; }
 
         template<class ...Args> requires (sizeof...(Args) == ndims)
         inline constexpr T& operator()(Args... args) const
-        { return m_data[ index(args...)]; }
+        { return m_data[ index(args...) ]; }
 
 
         // Indexing with arrays
         template <typename Indices = std::make_index_sequence<ndims> >
-        inline constexpr T& operator()(const std::array<int, ndims> &indexArray)
+        inline constexpr T& operator()(const std::array<indexType, ndims> &indexArray)
         { return arr2seq(indexArray, Indices{}); }
 
         template <typename Indices = std::make_index_sequence<ndims> >
-        inline constexpr T& operator()(const std::array<int, ndims> &indexArray) const
+        inline constexpr T& operator()(const std::array<indexType, ndims> &indexArray) const
         { return arr2seq(indexArray, Indices{}); }
 
 
-        // Returns copy with shuffled dimension
+        // Returns copy with shuffled dimensions
         arrayND shuffle( const std::array<indexType, ndims> &shuffleArray )
         {
             
@@ -100,7 +102,8 @@ class arrayND
             // idx = idx * m_dims[0] + args[0]
             indexType i = ndims-1;
             indexType idx = 0;
-            ( (idx = idx*m_dims[i--] + args ) , ... );
+            int dummy;
+            ( dummy = ... = (idx = idx*m_dims[i--] + args ) );  // Trick to evaluate parameter pack in reverse
             return static_cast<indexType>(idx);
         }
 
