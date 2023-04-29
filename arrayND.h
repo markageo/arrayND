@@ -23,8 +23,8 @@ class arrayND
     static_assert(std::is_integral<indexType>::value, "Index type must be integral");
 
     private:
-        std::array<T, ndims> m_dims;
-        std::array<T, ndims> m_nGhost;
+        std::array<indexType, ndims> m_dims;
+        std::array<indexType, ndims> m_nGhost;
         std::vector<T> m_data;
 
     public:
