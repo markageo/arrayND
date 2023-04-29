@@ -6,15 +6,15 @@ int main()
 {
 
     // Column Major
-    arrayND<double, 3, Layout::ColMajor> array(2, 2, 4);
-    int count = 0;
-    for (int k = 0; k != array.dimension(2); k++) {
+    arrayND<double, 2, Layout::ColMajor> array({4, 5}, 1);
+    int count = 1;
+    // for (int k = 0; k != array.dimension(2); k++) {
         for (int j = 0; j != array.dimension(1); j++) {
             for (int i = 0; i != array.dimension(0); i++) {
-                array(i, j, k) = count++;
+                array(i, j) = count++;
             }
         }
-    }
+    // }
     
 
     // Iterate linearly
@@ -24,13 +24,13 @@ int main()
 
 
     // // Row Major
-    // arrayND<double, 3, Layout::RowMajor> array(2, 2, 2);
-    // int count = 0;
+    // arrayND<double, 2, Layout::RowMajor> array({2, 2}, 1);
+    // int count = 1;
     // for (int i = 0; i != array.dimension(0); i++) {
     //     for (int j = 0; j != array.dimension(1); j++) {
-    //         for (int k = 0; k != array.dimension(1); k++) {
-    //             array(i, j, k) = count++;
-    //         }
+    //         // for (int k = 0; k != array.dimension(1); k++) {
+    //             array(i, j) = count++;
+    //         // }
     //     }
     // }
 

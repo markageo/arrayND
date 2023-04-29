@@ -6,7 +6,7 @@
 #include <type_traits>
 #include <utility>
 
-# include <iostream>
+#include <iostream>
 
 
 enum class Layout
@@ -14,8 +14,8 @@ enum class Layout
     ColMajor, RowMajor
 };
 
-// N dimensions array
-template<typename T, int ndims, Layout layout = Layout::ColMajor, typename indexType = std::size_t>
+// N dimensional array
+template<typename T, int ndims, Layout layout = Layout::ColMajor, typename indexType = long>
 class arrayND
 {
 
@@ -30,16 +30,35 @@ class arrayND
     public:
 
         // Constructor
-        template<class ...Args> requires (sizeof...(Args) == ndims)
-        arrayND(Args... args) 
+        // template<class ...Args> requires(sizeof...(Args) == ndims)
+        // arrayND(Args... args) 
+        // {
+        //     indexType i = 0;
+        //     (..., (m_dims[i++] = args));
+        //     m_data.resize( static_cast<indexType>((args * ...)) );
+        // }
+
+        arrayND(const std::array<indexType, ndims> &dims, const std::array<indexType, ndims> nGhost = std::array<indexType, ndims>{}) 
         {
-            indexType i = 0;
-            (..., (m_dims[i++] = args));
-            m_data.resize( static_cast<indexType>((args * ...)) );
+            indexType size = 1;
+            for (indexType i = 0; i != ndims; i++) {
+                m_nGhost[i] = nGhost[i];
+                m_dims[i] = dims[i] + 2*m_nGhost[i];    // Ghost cells symmetric
+                size *= m_dims[i];
+            }
+            m_data.resize( size );
         }
 
-        // Return dimensions
+        arrayND(const std::array<indexType, ndims> &dims, const indexType nGhost) : arrayND( dims, ConstantArray(nGhost) ) {};
+            
+
+        // Return dimensions excluding ghost cells
         indexType dimension(const indexType n) const
+        { return m_dims[n] - 2*m_nGhost[n]; }
+
+
+        // Return total dimensions excluding i.e. with ghost cells
+        indexType gdimension(const indexType n) const
         { return m_dims[n]; }
 
 
@@ -89,6 +108,14 @@ class arrayND
 
     private:
 
+        template<typename T1>
+        std::array<T1, ndims> ConstantArray(const T1 val)
+        {
+            std::array<T1, ndims> array;
+            array.fill(val);
+            return array;
+        }
+
         // Column major
         template<class ...Args> requires( layout == Layout::ColMajor )
         inline constexpr indexType index(Args... args)
@@ -103,8 +130,8 @@ class arrayND
             indexType i = ndims-1;
             indexType idx = 0;
             int dummy;
-            ( dummy = ... = (idx = idx*m_dims[i--] + args ) );  // Trick to evaluate parameter pack in reverse
-            return static_cast<indexType>(idx);
+            ( dummy = ... = (idx = idx*m_dims[i] + args + m_nGhost[i--] ) );  // Trick to evaluate parameter pack in reverse
+            return idx;
         }
 
         // Row major
@@ -120,8 +147,8 @@ class arrayND
             // idx = idx * m_dims[ndims - 1] + args[ndims - 1]
             indexType i = 0;
             indexType idx = 0;
-            ( ... , (idx = idx*m_dims[i++] + args ));
-            return static_cast<indexType>(idx);
+            ( ... , (idx = idx*m_dims[i] + args + m_nGhost[i++] ));
+            return idx;
         }
 
 
