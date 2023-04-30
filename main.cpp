@@ -21,9 +21,6 @@ int main()
 
     array = std::sin(array);
 
-    std::valarray<double> array2(5, 2);
-    array2 = array2 + 1;
-
     // auto arrayReversed = array.reverse({true, false});
 
     // Iterate linearly
