@@ -1,26 +1,27 @@
-#ifndef ARRAY_ND
-#define ARRAY_ND
+#ifndef VECTOR_ND
+#define VECTOR_ND
 
 #include <vector>
 #include <array>
 #include <type_traits>
 #include <utility>
-#include <cstdarg>
 #include <numeric>
 
 #include <iostream>
 
+namespace cnd
+{
 
-enum class Layout
+enum class vectorLayout
 {
     ColMajor, RowMajor
 };
 
-// N dimensional array
-template<typename T, int ndims, Layout layout = Layout::ColMajor, typename indexType = long>
-class arrayND
-{
 
+// An N dimensional wrapper for std::vector
+template<typename T, int ndims, vectorLayout layout = vectorLayout::ColMajor, typename indexType = std::size_t>
+class vectorND
+{
     static_assert(ndims >= 1, "Number of dimensions must be greater than zero." );
     static_assert(std::is_integral<indexType>::value, "Index type must be integral");
 
@@ -33,7 +34,7 @@ class arrayND
 
         // Constructor
         template<class ...Args> requires(sizeof...(Args) == ndims)
-        arrayND(Args... args) 
+        vectorND(Args... args) 
         {
             indexType i = 0;
             (..., (m_dims[i++] = args));
@@ -42,7 +43,7 @@ class arrayND
 
 
         template<class ...Args> requires(sizeof...(Args) == ndims)
-        arrayND(indexType nGhost, Args... args) 
+        vectorND(indexType nGhost, Args... args) 
         {
             std::fill(m_nGhost.begin(), m_nGhost.end(), nGhost);
             indexType i = 0;
@@ -51,7 +52,7 @@ class arrayND
         }
 
         // For giving each dimension a different number of ghost points
-        arrayND(const std::array<indexType, ndims> &dims, const std::array<indexType, ndims> &nGhost)
+        vectorND(const std::array<indexType, ndims> &dims, const std::array<indexType, ndims> &nGhost)
         {
             indexType size = 1;
             for (indexType i = 0; i != ndims; i++) {
@@ -89,19 +90,11 @@ class arrayND
 
 
         // Sets all values (including ghost points) in array to given constant value. Also returns a copy.
-        arrayND setConstant(const T value)
+        vectorND setConstant(const T value)
         { 
             std::fill( m_data.begin(), m_data.end(), value ); 
             return *this;
         }
-
-
-        // Sets all values (including ghost points) in array to zero. Also returns a copy.
-        arrayND setZero()
-        { 
-            this->setConstant(0); 
-            return *this;
-        };
 
 
         // Indexing operations
@@ -124,41 +117,41 @@ class arrayND
         { return arr2seq(indexArray, Indices{}); }
 
 
-        // Returns copy with shuffled dimensions
-        arrayND shuffle( const std::array<indexType, ndims> &shuffleArray )
-        {
+        // // Returns copy with shuffled dimensions
+        // vectorND shuffle( const std::array<indexType, ndims> &shuffleArray )
+        // {
             
-        }
+        // }
 
 
-        // Returns copy with reversed dimensions
-        arrayND reverse( const std::array<bool, ndims> &reverseArray )
-        requires(layout == Layout::ColMajor)    // Only column major for now
-        {
-            arrayND arrayReversed = *this;  // The reversed array
-            // indexType stride = 1;
-            // indexType nBlocks;
-            // indexType nStrides;
-            // indexType idxReverse;
-            // for (int dim = 0; dim != ndims; dim++) {
+        // // Returns copy with reversed dimensions, this doesnt work yet!!!!!!
+        // vectorND reverse( const std::array<bool, ndims> &reverseArray )
+        // requires(layout == vectorLayout::ColMajor)    // Only column major for now
+        // {
+        //     vectorND arrayReversed = *this;  // The reversed array
+        //     indexType stride = 1;
+        //     indexType nBlocks;
+        //     indexType nStrides;
+        //     indexType idxReverse;
+        //     for (int dim = 0; dim != ndims; dim++) {
                 
-            //     nStrides = m_dims[dim];
-            //     nBlocks = m_data.size() / nStrides;
-            //     if (dim > 0) 
-            //         stride *= m_dims[dim-1];
+        //         nStrides = m_dims[dim];
+        //         nBlocks = m_data.size() / nStrides;
+        //         if (dim > 0) 
+        //             stride *= m_dims[dim-1];
 
-            //     if (reverseArray[dim]) {
-            //         for (int block = 0; block != nBlocks; block++) {   // Each block
-            //             idxReverse = (block + 1)*nStrides - 1;         // Index from the end of the block
-            //             for (indexType idx = block; idx != (block + 1)*nStrides; idx += stride) {    // Each element within the block
-            //                 arrayReversed.data()[idxReverse] = m_data[idx];
-            //                 idxReverse -= stride;
-            //             }
-            //         }
-            //     } 
-            // }
-            return arrayReversed;
-        }
+        //         if (reverseArray[dim]) {
+        //             for (int block = 0; block != nBlocks; block++) {   // Each block
+        //                 idxReverse = (block + 1)*nStrides - 1;         // Index from the end of the block
+        //                 for (indexType idx = block; idx != (block + 1)*nStrides; idx += stride) {    // Each element within the block
+        //                     arrayReversed.data()[idxReverse] = m_data[idx];
+        //                     idxReverse -= stride;
+        //                 }
+        //             }
+        //         } 
+        //     }
+        //     return arrayReversed;
+        // }
 
 
     private:
@@ -173,7 +166,7 @@ class arrayND
 
 
         // Column major
-        template<class ...Args> requires( layout == Layout::ColMajor )
+        template<class ...Args> requires( layout == vectorLayout::ColMajor )
         inline constexpr indexType index(Args... args)
         {
             // idx = 0;
@@ -192,7 +185,7 @@ class arrayND
 
 
         // Row major
-        template<class ...Args> requires( layout == Layout::RowMajor )
+        template<class ...Args> requires( layout == vectorLayout::RowMajor )
         inline constexpr indexType index(Args... args)
         {
             // idx = 0;
@@ -217,4 +210,6 @@ class arrayND
 };
 
 
-#endif  // end ARRAY_ND
+}   // end namespace cnd
+
+#endif  // end VECTOR_ND

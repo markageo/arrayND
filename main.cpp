@@ -1,12 +1,15 @@
-#include "arrayND.h"
+#include "vectorND.h"
+#include "valarrayND.h"
 #include <iostream> 
 
 
 int main() 
 {
 
+    using namespace cnd;
+
     // Column Major
-    arrayND<double, 2, Layout::ColMajor> array(5, 4); 
+    valarrayND<double, 2, arrayLayout::ColMajor> array(5, 4); 
     int count = 1;
     // for (int k = 0; k != array.dimension(2); k++) {
         for (int j = 0; j != array.dimension(1); j++) {
@@ -16,12 +19,17 @@ int main()
         }
     // }
 
+    array = std::sin(array);
+
+    std::valarray<double> array2(5, 2);
+    array2 = array2 + 1;
+
     // auto arrayReversed = array.reverse({true, false});
 
     // Iterate linearly
     std::cout << array.size() << "\n\n";
     for (int i = 0; i != array.size(); i++) {
-        std::cout << array.data()[i]<< "\n";
+        std::cout << array[i]<< "\n";
     }
     std::cout << "\n";
 
