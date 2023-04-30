@@ -5,6 +5,8 @@
 #include <array>
 #include <type_traits>
 #include <utility>
+#include <cstdarg>
+#include <numeric>
 
 #include <iostream>
 
@@ -30,26 +32,43 @@ class arrayND
     public:
 
         // Constructor
-        arrayND(const std::array<indexType, ndims> &dims, const std::array<indexType, ndims> nGhost = std::array<indexType, ndims>{}) 
+        template<class ...Args> requires(sizeof...(Args) == ndims)
+        arrayND(Args... args) 
+        {
+            indexType i = 0;
+            (..., (m_dims[i++] = args));
+            m_data.resize( std::reduce( m_dims.begin(), m_dims.end(), 1, std::multiplies<indexType>() ) );
+        }
+
+
+        template<class ...Args> requires(sizeof...(Args) == ndims)
+        arrayND(indexType nGhost, Args... args) 
+        {
+            std::fill(m_nGhost.begin(), m_nGhost.end(), nGhost);
+            indexType i = 0;
+            (..., (m_dims[i++] = args + 2*m_nGhost[i]));
+            m_data.resize( std::reduce(m_dims.begin(), m_dims.end(), 1, std::multiplies<indexType>() ) );
+        }
+
+        // For giving each dimension a different number of ghost points
+        arrayND(const std::array<indexType, ndims> &dims, const std::array<indexType, ndims> &nGhost)
         {
             indexType size = 1;
             for (indexType i = 0; i != ndims; i++) {
                 m_nGhost[i] = nGhost[i];
-                m_dims[i] = dims[i] + 2*m_nGhost[i];    // Ghost cells symmetric
+                m_dims[i]   = dims[i] + 2*m_nGhost[i];
                 size *= m_dims[i];
             }
             m_data.resize( size );
         }
 
-        arrayND(const std::array<indexType, ndims> &dims, const indexType nGhost) : arrayND( dims, ConstantArray(nGhost) ) {};
-            
 
         // Return dimensions excluding ghost cells
         indexType dimension(const indexType n) const
         { return m_dims[n] - 2*m_nGhost[n]; }
 
 
-        // Return total dimensions excluding i.e. with ghost cells
+        // Return total dimensions i.e. with ghost cells
         indexType gdimension(const indexType n) const
         { return m_dims[n]; }
 
@@ -114,8 +133,31 @@ class arrayND
 
         // Returns copy with reversed dimensions
         arrayND reverse( const std::array<bool, ndims> &reverseArray )
+        requires(layout == Layout::ColMajor)    // Only column major for now
         {
+            arrayND arrayReversed = *this;  // The reversed array
+            // indexType stride = 1;
+            // indexType nBlocks;
+            // indexType nStrides;
+            // indexType idxReverse;
+            // for (int dim = 0; dim != ndims; dim++) {
+                
+            //     nStrides = m_dims[dim];
+            //     nBlocks = m_data.size() / nStrides;
+            //     if (dim > 0) 
+            //         stride *= m_dims[dim-1];
 
+            //     if (reverseArray[dim]) {
+            //         for (int block = 0; block != nBlocks; block++) {   // Each block
+            //             idxReverse = (block + 1)*nStrides - 1;         // Index from the end of the block
+            //             for (indexType idx = block; idx != (block + 1)*nStrides; idx += stride) {    // Each element within the block
+            //                 arrayReversed.data()[idxReverse] = m_data[idx];
+            //                 idxReverse -= stride;
+            //             }
+            //         }
+            //     } 
+            // }
+            return arrayReversed;
         }
 
 
