@@ -116,44 +116,6 @@ class vectorND
         inline constexpr T& operator()(const std::array<indexType, ndims> &indexArray) const
         { return arr2seq(indexArray, Indices{}); }
 
-
-        // // Returns copy with shuffled dimensions
-        // vectorND shuffle( const std::array<indexType, ndims> &shuffleArray )
-        // {
-            
-        // }
-
-
-        // // Returns copy with reversed dimensions, this doesnt work yet!!!!!!
-        // vectorND reverse( const std::array<bool, ndims> &reverseArray )
-        // requires(layout == vectorLayout::ColMajor)    // Only column major for now
-        // {
-        //     vectorND arrayReversed = *this;  // The reversed array
-        //     indexType stride = 1;
-        //     indexType nBlocks;
-        //     indexType nStrides;
-        //     indexType idxReverse;
-        //     for (int dim = 0; dim != ndims; dim++) {
-                
-        //         nStrides = m_dims[dim];
-        //         nBlocks = m_data.size() / nStrides;
-        //         if (dim > 0) 
-        //             stride *= m_dims[dim-1];
-
-        //         if (reverseArray[dim]) {
-        //             for (int block = 0; block != nBlocks; block++) {   // Each block
-        //                 idxReverse = (block + 1)*nStrides - 1;         // Index from the end of the block
-        //                 for (indexType idx = block; idx != (block + 1)*nStrides; idx += stride) {    // Each element within the block
-        //                     arrayReversed.data()[idxReverse] = m_data[idx];
-        //                     idxReverse -= stride;
-        //                 }
-        //             }
-        //         } 
-        //     }
-        //     return arrayReversed;
-        // }
-
-
     private:
 
         template<typename T1>
@@ -206,7 +168,6 @@ class vectorND
         template<typename Array, std::size_t... I>
         inline constexpr T& arr2seq(const Array &a, std::index_sequence<I...>)
         { return m_data[ index( a[I]... ) ]; }
-
 };
 
 

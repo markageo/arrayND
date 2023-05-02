@@ -17,9 +17,6 @@ enum class arrayLayout
     ColMajor, RowMajor
 };
 
-// **** This is sketchy, need to look into whether this is safe ****
-// Maybe should use private inheritance.....?
-
 // N dimensional array derived from std::valarray.
 template<typename T, int ndims, arrayLayout layout = arrayLayout::ColMajor, typename indexType = std::size_t>
 class valarrayND : public std::valarray<T>
